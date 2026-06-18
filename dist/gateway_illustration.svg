@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="100%" height="100%">
+<defs>
+<filter id="drop-shadow" x="-10%" y="-10%" width="130%" height="130%">
+<feDropShadow dx="2" dy="10" stdDeviation="12" flood-color="#000000" flood-opacity="0.08"/>
+</filter>
+<filter id="monitor-shadow" x="-5%" y="-5%" width="110%" height="110%">
+<feDropShadow dx="0" dy="15" stdDeviation="20" flood-color="#000000" flood-opacity="0.12"/>
+</filter>
+<linearGradient id="yellow-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#FFD700" />
+<stop offset="100%" stop-color="#F1C40F" />
+</linearGradient>
+<linearGradient id="badge-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+<stop offset="0%" stop-color="#F39C12" />
+<stop offset="100%" stop-color="#D35400" />
+</linearGradient>
+</defs>
+<g id="monitor" filter="url(#monitor-shadow)" transform="translate(100, 40)">
+<path d="M 400,530 L 600,530 L 630,580 L 370,580 Z" fill="#E2E8F0" stroke="#CBD5E1" stroke-width="2" stroke-linejoin="round"/>
+<path d="M 460,450 L 540,450 L 560,530 L 440,530 Z" fill="#CBD5E1"/>
+
+<rect x="50" y="20" width="900" height="440" rx="24" fill="#1E293B" stroke="#0F172A" stroke-width="4"/>
+<rect x="68" y="38" width="864" height="404" rx="12" fill="#FFFFFF"/>
+
+<line x1="550" y1="150" x2="720" y2="150" stroke="#000000" stroke-width="7" stroke-linecap="round"/>
+<line x1="510" y1="200" x2="720" y2="200" stroke="#000000" stroke-width="10" stroke-linecap="round"/>
+
+<path d="M 700,205 C 600,205 520,240 520,310" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round"/>
+<path d="M 520,315 L 512,295 M 520,315 L 528,295" fill="none" stroke="#000000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+
+<g id="loading-bar" transform="translate(490, 350)">
+<rect x="0" y="0" width="220" height="18" rx="9" fill="#F1F5F9"/>
+<rect x="0" y="0" width="160" height="18" rx="9" fill="url(#yellow-grad)"/>
+</g>
+
+<g id="right-hand" transform="translate(680, 160)">
+<path d="M 250,140 L 110,35 C 105,30 95,35 100,45 L 250,175 Z" fill="#1D4ED8"/>
+<path d="M 110,35 C 100,25 80,30 75,40 C 72,45 75,52 82,55 L 102,65 Z" fill="#FDBA74"/>
+<polygon points="105,25 40,40 35,45 45,47 110,32" fill="#475569"/>
+</g>
+</g>
+
+<g id="character-boy" filter="url(#drop-shadow)">
+<path d="M 265,370 Q 320,350 370,330 Q 380,350 360,365 Q 310,385 265,395 Z" fill="#F1C40F"/>
+
+<circle cx="375" cy="335" r="14" fill="#FDBA74"/>
+
+<g transform="translate(360, 270) rotate(-15)">
+<rect x="0" y="0" width="75" height="95" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="2"/>
+<line x1="15" y1="45" x2="60" y2="45" stroke="#94A3B8" stroke-width="1.5"/>
+<line x1="15" y1="60" x2="60" y2="60" stroke="#94A3B8" stroke-width="1.5"/>
+<line x1="15" y1="75" x2="60" y2="75" stroke="#94A3B8" stroke-width="1.5"/>
+<line x1="30" y1="40" x2="30" y2="85" stroke="#94A3B8" stroke-width="1.5"/>
+<line x1="45" y1="40" x2="45" y2="85" stroke="#94A3B8" stroke-width="1.5"/>
+
+<g transform="translate(35, 15)">
+<circle cx="0" cy="0" r="20" fill="url(#badge-grad)" stroke="#FFFFFF" stroke-width="2"/>
+<text x="0" y="6" font-family="'Arial', sans-serif" font-size="16" font-weight="bold" fill="#FFFFFF" text-anchor="middle">A+</text>
+</g>
+</g>
+
+<path d="M 215,330 C 235,325 265,335 285,350 C 310,375 315,440 280,480 C 260,460 230,465 210,430 C 200,390 205,340 215,330 Z" fill="#F1C40F"/>
+
+<path d="M 235,310 L 255,312 L 250,335 L 232,330 Z" fill="#FDBA74"/>
+
+<path d="M 220,270 C 220,250 255,250 260,270 C 265,285 260,305 245,315 C 225,315 220,290 220,270 Z" fill="#FDBA74"/>
+
+<path d="M 220,270 C 215,255 230,240 245,245 C 260,250 262,265 255,270 C 250,260 235,260 225,268 Z" fill="#1E293B"/>
+
+<path d="M 225,445 C 245,435 320,440 370,445 C 390,447 430,460 450,470 C 430,485 410,485 390,475 C 340,460 275,460 245,495 Z" fill="#111111"/>
+
+<path d="M 265,465 C 295,465 330,520 340,555 C 345,575 350,620 330,640 C 315,620 320,590 315,570 C 305,540 275,505 255,490 Z" fill="#111111"/>
+
+<path d="M 445,470 C 460,470 475,475 470,485 C 460,490 440,490 430,482 Z" fill="#F1C40F"/>
+<path d="M 330,635 C 340,645 345,660 335,665 C 320,665 315,650 322,638 Z" fill="#F1C40F"/>
+</g>
+
+<g id="cursor" transform="translate(340, 520)">
+<polygon points="0,0 15,25 25,20 12,5" fill="#FFFFFF" stroke="#000000" stroke-width="2"/>
+</g>
+</svg>

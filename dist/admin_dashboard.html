@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-brandDark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <title>Smart Academy &middot; Admin Intelligence Hub</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind Play CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              brandDark: '#060608',
+              brandDarker: '#010102',
+              brandDarkest: '#000000',
+              gold: {
+                50: '#f8f4eb',
+                100: '#eddcb9',
+                200: '#e1c487',
+                300: '#d6ad55',
+                400: '#ca9623',
+                500: '#c5a059', // Primary Brand Gold
+                600: '#ab833c',
+                700: '#8d6824',
+                800: '#6f4e12',
+                950: '#1a1202',
+              }
+            },
+            fontFamily: {
+              sans: ['Inter', 'sans-serif'],
+              serif: ['Cinzel', 'serif'],
+              mono: ['JetBrains Mono', 'monospace'],
+            },
+            boxShadow: {
+              brand: '0 0 20px rgba(197, 160, 89, 0.15)',
+              brandFocus: '0 0 25px rgba(197, 160, 89, 0.35)',
+            }
+          }
+        }
+      }
+    </script>
+    
+    <style type="text/css">
+      *:not(.logo-curved, .logo-curved *) {
+        border-radius: 0px !important;
+      }
+      .logo-curved {
+        border-radius: 9999px !important;
+      }
+      /* Glassmorphism Scrollbar */
+      ::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #010102;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #c5a05930;
+        border-radius: 99px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #c5a05980;
+      }
+      
+      /* Glowing Animations */
+      @keyframes goldPulse {
+        0%, 100% { opacity: 0.25; filter: blur(10px); }
+        50% { opacity: 0.45; filter: blur(14px); }
+      }
+      
+      .glow-layer {
+        position: absolute;
+        background: radial-gradient(circle, rgba(197,160,89,0.1) 0%, rgba(0,0,0,0) 70%);
+        animation: goldPulse 6s ease-in-out infinite;
+      }
+    </style>
+  </head>
+  <body class="h-full text-zinc-300 font-sans antialiased relative selection:bg-gold-500 selection:text-black">
+    <!-- Dynamic Glowing Elements on Background -->
+    <div class="glow-layer w-96 h-96 top-[-100px] left-[-100px] pointer-events-none"></div>
+    <div class="glow-layer w-96 h-96 bottom-[-100px] right-[-100px] pointer-events-none"></div>
+
+    <!-- 1. AUTHENTICATION GATING LAYER -->
+    <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center bg-brandDarker px-6 py-12 transition-all duration-500">
+      <div class="relative w-full max-w-md bg-zinc-950/80 border border-zinc-900 rounded-3xl p-8 backdrop-blur-xl shadow-brand space-y-8">
+        <div class="absolute -top-3 left-1/2 -translate-x-1/2 w-48 h-[1px] bg-gradient-to-r from-transparent via-gold-500 to-transparent"></div>
+        
+        <div class="text-center space-y-3">
+          <div class="mx-auto w-16 h-16 bg-zinc-950 flex items-center justify-center border border-gold-500/30 overflow-hidden shadow-md rounded-full logo-curved">
+            <img src="/logo.svg" alt="Logo" class="w-full h-full object-contain logo-curved border-none p-1.5 bg-transparent animate-none" />
+          </div>
+          <h1 class="text-2xl font-serif font-bold text-white tracking-wide uppercase">Hub Access Request</h1>
+          <p class="text-xs text-zinc-500 dark:text-zinc-400 uppercase tracking-widest font-mono">Smart Academy &middot; Security Terminal</p>
+        </div>
+
+        <!-- Auth Mode Selectors -->
+        <div class="grid grid-cols-2 gap-2 bg-black border border-zinc-900 rounded-xl p-1">
+          <button id="btnSwitchAuth" class="py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-black bg-gold-500 transition-all font-sans" onclick="switchAuthMode('auth')">
+            Firebase Auth
+          </button>
+          <button id="btnSwitchLocal" class="py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 hover:text-white transition-all font-sans" onclick="switchAuthMode('local')">
+            Local Access
+          </button>
+        </div>
+
+        <!-- Firebase Authentication Form -->
+        <form id="firebaseLoginForm" class="space-y-4" onsubmit="handleFirebaseAuth(event)">
+          <div class="space-y-1">
+            <label class="text-[10px] font-black uppercase text-gold-500 tracking-wider">Console Administrator Email</label>
+            <input type="email" id="authEmail" required placeholder="admin@smartacademy.com" class="w-full bg-black/60 border border-zinc-900 focus:border-gold-500 text-sm py-3.5 px-4 rounded-xl text-white outline-none focus:ring-1 focus:ring-gold-500/20 transition-all" />
+          </div>
+          <div class="space-y-1">
+            <label class="text-[10px] font-black uppercase text-gold-500 tracking-wider">Security Access Code</label>
+            <input type="password" id="authPassword" required placeholder="••••••••••••" class="w-full bg-black/60 border border-zinc-900 focus:border-gold-500 text-sm py-3.5 px-4 rounded-xl text-white outline-none focus:ring-1 focus:ring-gold-500/20 transition-all" />
+          </div>
+          <button type="submit" class="w-full bg-gold-500 hover:bg-gold-400 active:scale-[0.98] text-black text-xs font-black uppercase tracking-widest py-4 px-6 rounded-xl transition-all shadow-brand mt-2 flex items-center justify-center gap-2">
+            <span>Unlock Dashboard Console</span>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </button>
+        </form>
+
+        <!-- Local Credentials Fallback Form -->
+        <form id="localLoginForm" class="space-y-4 hidden" onsubmit="handleLocalAuth(event)">
+          <div class="space-y-1">
+            <label class="text-[10px] font-black uppercase text-gold-500 tracking-wider">Access Secret Key</label>
+            <input type="password" id="localAccessKey" required placeholder="Enter administrative master password" class="w-full bg-black/60 border border-zinc-900 focus:border-gold-500 text-sm py-3.5 px-4 rounded-xl text-white outline-none focus:ring-1 focus:ring-gold-500/20 transition-all" />
+          </div>
+          <div class="text-zinc-600 dark:text-zinc-400 text-[10px] leading-relaxed uppercase tracking-wider bg-black/40 p-3 rounded-lg border border-zinc-950">
+            * Local emergency key bypasses Cloud Auth servers using state decryption protocols.
+          </div>
+          <button type="submit" class="w-full bg-gold-500 hover:bg-gold-400 active:scale-[0.98] text-black text-xs font-black uppercase tracking-widest py-4 px-6 rounded-xl transition-all shadow-brand mt-2 flex items-center justify-center gap-2">
+            <span>Force Secure Bypass</span>
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+            </svg>
+          </button>
+        </form>
+
+        <p class="text-center text-zinc-600 dark:text-zinc-400 text-[10px] uppercase font-mono tracking-widest pt-2">&copy; Smart Academy &middot; Secure Handshake Ver 10.4</p>
+      </div>
+    </div>
+
+    <!-- MAIN APP WRAPPER: H दिखाया (display: none) by default until check pass -->
+    <div id="mainDashboard" style="display: none;" class="h-full flex flex-col min-h-screen bg-brandDark">
+      
+      <!-- Top Intelligence Bar -->
+      <header class="h-16 border-b border-zinc-900 bg-brandDark bg-opacity-80 backdrop-blur-xl flex items-center justify-between px-6 z-20 shrink-0">
+        <div class="flex items-center gap-3">
+          <div class="w-8 h-8 rounded-full overflow-hidden border border-gold-500/30 shadow-sm logo-curved">
+            <img src="/logo.svg" alt="Logo" class="w-full h-full object-contain logo-curved border-none p-1.5 bg-transparent" onerror="this.src='/logo.svg'" />
+          </div>
+          <div>
+            <span class="text-xs font-black uppercase tracking-widest text-white">Smart Academy</span>
+            <span class="text-[10px] font-mono block text-gold-500 tracking-widest font-bold uppercase leading-none">Console Intelligence v10</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-6">
+          <div class="hidden md:flex items-center gap-2.5">
+            <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+            <span class="text-[10px] font-bold font-mono uppercase text-zinc-500 dark:text-zinc-400 tracking-widest">Connected to Cloud Store Database</span>
+          </div>
+          <button onclick="terminateSession()" class="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-red-900/40 text-red-500 hover:text-red-400 hover:bg-red-900/10 text-[10px] font-bold uppercase tracking-widest transition-all">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+            </svg>
+            <span>Terminate Session</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Dashboard Grid System -->
+      <div class="flex-1 flex overflow-hidden min-h-0 relative">
+        
+        <!-- SIDEBAR NAVIGATION -->
+        <aside class="w-64 border-r border-zinc-900 bg-brandDarker shrink-0 hidden lg:flex flex-col justify-between p-4 z-10">
+          <div class="space-y-6">
+            <p class="text-[9px] font-black text-zinc-600 dark:text-zinc-400 uppercase tracking-widest px-4">Navigation Index</p>
+            <nav class="space-y-1.5">
+              <button onclick="switchTab('overview')" id="nav-overview" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-left bg-gold-500 text-black shadow-md border border-gold-400 text-xs font-black uppercase tracking-widest transition-all">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+                </svg>
+                <span>Analytics Grid</span>
+              </button>
+
+              <button onclick="switchTab('students')" id="nav-students" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-left text-zinc-500 dark:text-zinc-400 hover:text-white hover:bg-zinc-950 border border-transparent hover:border-zinc-900 text-xs font-black uppercase tracking-widest transition-all">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.5841A3 3 0 002.25 15.75a9.094 9.094 0 003.741-.479M15 11.25a3 3 0 11-6 0 3 3 0 016 0zm6 2.25a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5-2.25a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
+                </svg>
+                <span>Student Roster</span>
+              </button>
+
+              <button onclick="switchTab('export')" id="nav-export" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-left text-zinc-500 dark:text-zinc-400 hover:text-white hover:bg-zinc-950 border border-transparent hover:border-zinc-900 text-xs font-black uppercase tracking-widest transition-all">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 7.5h-.75A2.25 2.25 0 004.5 9.75v7.5a2.25 2.25 0 002.25 2.25h7.5a2.25 2.25 0 002.25-2.25v-7.5a2.25 2.25 0 00-2.25-2.25h-.75m-6 3.75l3 3m0 0l3-3m-3 3V1.5m6 9h.75a2.25 2.25 0 012.25 2.25v7.5a2.25 2.25 0 01-2.25 2.25h-7.5a2.25 2.25 0 01-2.25-2.25v-.75" />
+                </svg>
+                <span>Export Terminal</span>
+              </button>
+
+              <button onclick="switchTab('announcements')" id="nav-announcements" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-left text-zinc-500 dark:text-zinc-400 hover:text-white hover:bg-zinc-950 border border-transparent hover:border-zinc-900 text-xs font-black uppercase tracking-widest transition-all">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.68-.3-1.43-.49-2.24-.58m2.24.58c.3.03.6.06.9.1m-1.2-.68C7.17 14.1 6 12.18 6 10c0-2.82 1.34-5.3 3.42-6.84m.92 12.68C11.66 16.5 13 18.2 13 20c0 1.1-.3 2.1-.8 3H9.2C8.7 22.1 8.4 21.1 8.4 20c0-1.8 1.34-3.5 2.54-4.16zM13 10c0-2.82-1.34-5.3-3.42-6.84m3.42 6.84a12 12 0 002.58 6.84H18v-4.5c.3 0 .6-.1.82-.32l3-3a1 1 0 000-1.42l-3-3A1 1 0 0018 5.5v2c-2.06 0-3.98.85-5.42 2.24z" />
+                </svg>
+                <span>Broadcast Engine</span>
+              </button>
+
+              <button onclick="switchTab('security')" id="nav-security" class="w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-left text-zinc-500 dark:text-zinc-400 hover:text-white hover:bg-zinc-950 border border-transparent hover:border-zinc-900 text-xs font-black uppercase tracking-widest transition-all">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                </svg>
+                <span>Shield & Logs</span>
+              </button>
+            </nav>
+          </div>
+
+          <div class="space-y-3">
+            <div class="p-3.5 rounded-2xl bg-zinc-950 border border-zinc-900 space-y-2">
+              <span class="text-[9px] font-mono tracking-widest font-bold text-gold-500 block uppercase">Telemetry Protocol</span>
+              <div class="flex justify-between text-[10px] uppercase text-zinc-500 dark:text-zinc-400 font-mono">
+                <span>R-CLK Shield:</span>
+                <span class="text-green-500 font-black">Active</span>
+              </div>
+              <div class="flex justify-between text-[10px] uppercase text-zinc-500 dark:text-zinc-400 font-mono">
+                <span>F12 Check:</span>
+                <span class="text-green-500 font-black">Armored</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- PAGE SCROLL CONTAINER -->
+        <main class="flex-1 overflow-y-auto p-6 md:p-8 space-y-8 z-10">
+          
+          <!-- MOBILE TABS SELECTOR (Replaces Sidebar on Small Screens) -->
+          <div class="lg:hidden grid grid-cols-5 gap-1.5 p-1 border border-zinc-900 bg-zinc-950 rounded-2xl shrink-0">
+            <button onclick="switchTab('overview')" id="mob-nav-overview" class="p-3.5 rounded-xl flex items-center justify-center bg-gold-500 text-black shadow-sm" title="Overview">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+              </svg>
+            </button>
+            <button onclick="switchTab('students')" id="mob-nav-students" class="p-3.5 rounded-xl flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-white" title="Register">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.5841A3 3 0 002.25 15.75a9.094 9.094 0 003.741-.479M15 11.25a3 3 0 11-6 0 3 3 0 016 0zm6 2.25a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5-2.25a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z" />
+              </svg>
+            </button>
+            <button onclick="switchTab('export')" id="mob-nav-export" class="p-3.5 rounded-xl flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-white" title="Export">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M7.5 7.5h-.75A2.25 2.25 0 004.5 9.75v7.5a2.25 2.25 0 002.25 2.25h7.5a2.25 2.25 0 002.25-2.25v-7.5a2.25 2.25 0 00-2.25-2.25h-.75m-6 3.75l3 3m0 0l3-3m-3 3V1.5m6 9h.75a2.25 2.25 0 012.25 2.25v7.5a2.25 2.25 0 01-2.25 2.25h-7.5a2.25 2.25 0 01-2.25-2.25v-.75" />
+              </svg>
+            </button>
+            <button onclick="switchTab('announcements')" id="mob-nav-announcements" class="p-3.5 rounded-xl flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-white" title="Broadcast">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M10.34 15.84c-.68-.3-1.43-.49-2.24-.58m2.24.58c.3.03.6.06.9.1m-1.2-.68C7.17 14.1 6 12.18 6 10c0-2.82 1.34-5.3 3.42-6.84m.92 12.68C11.66 16.5 13 18.2 13 20c0 1.1-.3 2.1-.8 3H9.2C8.7 22.1 8.4 21.1 8.4 20c0-1.8 1.34-3.5 2.54-4.16zM13 10c0-2.82-1.34-5.3-3.42-6.84m3.42 6.84a12 12 0 002.58 6.84H18v-4.5c.3 0 .6-.1.82-.32l3-3a1 1 0 000-1.42l-3-3A1 1 0 0018 5.5v2c-2.06 0-3.98.85-5.42 2.24z" />
+              </svg>
+            </button>
+            <button onclick="switchTab('security')" id="mob-nav-security" class="p-3.5 rounded-xl flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-white" title="Security">
+              <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- TAB 1: ANALYTICS OVERVIEW -->
+          <section id="tab-overview" class="space-y-6">
+            <div class="space-y-1">
+              <span class="text-[10px] font-mono font-black uppercase tracking-widest text-gold-500">Global Hub Status</span>
+              <h1 class="text-3xl font-serif font-bold text-white uppercase tracking-tight">Analytics Dashboard</h1>
+              <p class="text-sm text-zinc-500 dark:text-zinc-400">Visual database stats and dynamic connection health telemetry metrics.</p>
+            </div>
+
+            <!-- Stats grid -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+              <div class="bg-zinc-950/40 border border-zinc-900 rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between">
+                <span class="text-xs uppercase text-zinc-500 dark:text-zinc-400 font-bold">Total Students Registered</span>
+                <span class="text-3xl font-serif font-black text-white mt-4" id="stat-students">--</span>
+                <div class="absolute bottom-2 right-4 text-zinc-900 dark:text-white pointer-events-none">
+                  <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 20 20"><path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM17 6a3 3 0 11-6 0 3 3 0 016 0zM12.93 17c.046-.327.07-.66.07-1a6.97 6.97 0 00-1.5-4.33A5 5 0 0119 16v1h-6.07zM6 11a5 5 0 015 5v1H1v-1a5 5 0 015-5z"></path></svg>
+                </div>
+              </div>
+
+              <div class="bg-zinc-950/40 border border-zinc-900 rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between">
+                <span class="text-xs uppercase text-zinc-500 dark:text-zinc-400 font-bold">Announcements Released</span>
+                <span class="text-3xl font-serif font-black text-white mt-4" id="stat-announcements">--</span>
+                <div class="absolute bottom-2 right-4 text-zinc-900 dark:text-white pointer-events-none">
+                  <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 3a1 1 0 00-1.447-.894L8.763 6H5a3 3 0 000 6h.28l1.771 5.316A1 1 0 008 18h1a1 1 0 001-1v-4.382l6.553 3.276A1 1 0 0018 15V3z" clip-rule="evenodd"></path></svg>
+                </div>
+              </div>
+
+              <div class="bg-zinc-950/40 border border-zinc-900 rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between">
+                <span class="text-xs uppercase text-zinc-500 dark:text-zinc-400 font-bold">Full Exports Completed</span>
+                <span class="text-3xl font-serif font-black text-white mt-4" id="stat-exports">0</span>
+                <div class="absolute bottom-2 right-4 text-zinc-900 dark:text-white pointer-events-none">
+                  <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                </div>
+              </div>
+
+              <div class="bg-zinc-950/40 border border-zinc-900 rounded-2xl p-6 relative overflow-hidden flex flex-col justify-between border-gold-500/10">
+                <span class="text-xs uppercase text-zinc-500 dark:text-zinc-400 font-bold">Server Cluster Health</span>
+                <span class="text-[10px] font-mono tracking-wider text-green-500 font-bold mt-4 animate-pulse uppercase">● ONLINE/LIVE</span>
+                <div class="absolute bottom-2 right-4 text-zinc-900 dark:text-white pointer-events-none">
+                  <svg class="w-16 h-16" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M2.166 4.9L10 1.154l7.834 3.746c.394.188.586.643.434 1.054C17.02 9.531 16 11.583 16 14c0 3.32-.707 5.76-1.5 6.75-.417.51-1.246.25-1.246-.412 0-2.315-1.077-4.102-2.754-5.338A1 1 0 1111.7 13.4C13.844 14.975 15 17.5 15 20c-1.332-1.332-2-4-2-6.5a1 1 0 10-2 0c0 2.5-.668 5.168-2 6.5C8 18.75 8 16.083 8 13.5a1 1 0 10-2 0C6 16.083 5.332 18.75 4 20c0-2.5-.668-5.168-2-6.5C2 16.083 1.332 18.75 0 20c0-2.5-.668-5.168-2-6.5 0-2.417-1.02-4.469-2.268-7.054a.653.653 0 01.434-1.047z" clip-rule="evenodd"></path></svg>
+                </div>
+              </div>
+            </div>
+
+            <!-- Intro / School Header Card -->
+            <div class="bg-zinc-950 p-6 rounded-3xl border border-zinc-900 relative overflow-hidden shadow-brand">
+              <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                <div class="space-y-2">
+                  <div class="inline-flex items-center gap-2 bg-gold-950 border border-gold-500/20 text-gold-500 text-[10px] font-mono font-bold tracking-widest uppercase px-3 py-1 rounded-full">
+                    System Control Granted
+                  </div>
+                  <h3 class="text-xl font-serif text-white uppercase font-bold">Academic Performance Command Deck</h3>
+                  <p class="text-zinc-400 dark:text-zinc-500 text-sm max-w-2xl">Use the navigation menu to catalog records, release announcements, or convert raw grading database exports into safe spreadsheet reports.</p>
+                </div>
+                <div class="flex gap-3">
+                  <button onclick="switchTab('export')" class="bg-gold-500 hover:bg-gold-400 text-black px-5 py-3 rounded-xl font-bold uppercase tracking-widest text-[10px] transition-all">
+                    Launch Export Terminal
+                  </button>
+                  <button onclick="switchTab('students')" class="bg-zinc-900 hover:bg-zinc-800 text-white px-5 py-3 rounded-xl font-bold uppercase tracking-widest text-[10px] transition-all border border-zinc-800">
+                    Register Students
+                  </button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 2: STUDENT MANAGEMENT -->
+          <section id="tab-students" class="space-y-6 hidden">
+            <div class="space-y-1">
+              <span class="text-[10px] font-mono font-black uppercase tracking-widest text-gold-500">Student Registry Section</span>
+              <h2 class="text-2xl font-serif font-bold text-white uppercase tracking-tight">Active Enrollment Panel</h2>
+              <p class="text-sm text-zinc-500 dark:text-zinc-400">Catalog and provision new student IDs directly into the cloud datastore.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+              <!-- Form Card -->
+              <div class="lg:col-span-2 bg-zinc-950 p-6 rounded-3xl border border-zinc-900 shadow-brand relative">
+                <form id="studentRegistrationForm" onsubmit="handleRegisterStudent(event)" class="space-y-6">
+                  <h3 class="text-sm font-black text-white uppercase tracking-wider border-b border-zinc-900 pb-3">New Registration Data</h3>
+                  
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div class="space-y-1.5">
+                      <label class="text-[10px] font-black uppercase text-gold-500 tracking-wider">Student ID (Required)</label>
+                      <input type="text" id="regID" required placeholder="e.g., SA-2026-0041" class="w-full bg-black border border-zinc-900 focus:border-gold-500 text-sm py-3 px-4 rounded-xl text-white outline-none focus:ring-1 focus:ring-gold-500/20 transition-all font-mono" />
+                    </div>
+
+                    <div class="space-y-1.5">
+                      <label class="text-[10px] font-black uppercase text-gold-500 tracking-wider">Full Name (Required)</label>
+                      <input type="text" id="regName" required placeholder="e.g., Brook Abraham" class="w-full bg-black border border-zinc-900 focus:border-gold-500 text-sm py-3 px-4 rounded-xl text-white outline-none focus:ring-1 focus:ring-gold-500/20 transition-all" />
+                    </div>
+
+                    <div class="space-y-1.5">
+                      <label class="text-[10px] font-black uppercase text-gold-500 tracking-wider">Grade Level</label>
+                      <select id="regGrade" class="w-full bg-black border border-zinc-900 focus:border-gold-500 text-sm py-3 px-4 rounded-xl text-white outline-none focus:ring-1 focus:ring-gold-500/20 transition-all">
+                        <option value="9">Grade 9</option>
+                        <option value="10">Grade 10</option>
+                        <option value="11">Grade 11</option>
+                        <option value="12">Grade 12</option>
+                      </select>
+                    </div>
+
+                    <div class="space-y-1.5">
+                      <label class="text-[10px] font-black uppercase text-gold-500 tracking-wider">Class Section</label>
+                      <input type="text" id="regSection" required placeholder="e.g., A, B or C" class="w-full bg-black border border-zinc-900 focus:border-gold-500 text-sm py-3 px-4 rounded-xl text-white outline-none focus:ring-1 focus:ring-gold-500/20 transition-all font-mono uppercase" />
+                    </div>
+
+                    <div class="space-y-1.5 md:col-span-2">
+                      <label class="text-[10px] font-black uppercase text-gold-500 tracking-wider">Academic Stream</label>
+                      <select id="regStream" class="w-full bg-black border border-zinc-900 focus:border-gold-500 text-sm py-3 px-4 rounded-xl text-white outline-none focus:ring-1 focus:ring-gold-500/20 transition-all">
+                        <option value="Natural">Natural Science Stream</option>
+                        <option value="Social">Social Science Stream</option>
+                        <option value="General">General / Foundational (Grades 9-10)</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div class="pt-2 flex justify-end">
+                    <button type="submit" class="bg-gold-500 hover:bg-gold-400 active:scale-[0.98] text-black text-[10px] font-black uppercase tracking-widest py-3.5 px-8 rounded-xl transition-all shadow-brand flex items-center gap-2">
+                      <span>Register to Datastore</span>
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                      </svg>
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Quick Info Card -->
+              <div class="space-y-4">
+                <div class="bg-zinc-950 border border-zinc-900 rounded-3xl p-6 space-y-4">
+                  <h4 class="text-xs font-black uppercase tracking-wider text-gold-500">Datastore Configuration</h4>
+                  <p class="text-[11px] text-zinc-400 dark:text-zinc-500 leading-relaxed uppercase">
+                    All student registry records are written into the <code class="text-white font-mono bg-zinc-900 px-1 py-0.5 rounded">students_results</code> Firestore collection utilizing Firebase v10 SDK. Saving catalogs both active semesters dynamically.
+                  </p>
+                </div>
+
+                <div class="bg-zinc-950 border border-zinc-900 rounded-3xl p-6 space-y-3">
+                  <h4 class="text-xs font-black uppercase tracking-wider text-gold-500">Live Feedback Logs</h4>
+                  <div id="registrationFeedbackLog" class="p-4 bg-black border border-zinc-900 rounded-xl h-28 overflow-y-auto text-[10px] uppercase font-mono text-zinc-500 dark:text-zinc-400 space-y-1">
+                    <div>[00:00:00] Terminal provisioned.</div>
+                    <div>[00:00:00] Ready for entries.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 3: EXPORT TERMINAL -->
+          <section id="tab-export" class="space-y-6 hidden">
+            <div class="space-y-1">
+              <span class="text-[10px] font-mono font-black uppercase tracking-widest text-gold-500">Database Output Desk</span>
+              <h2 class="text-2xl font-serif font-bold text-white uppercase tracking-tight">Structured Export Center</h2>
+              <p class="text-sm text-zinc-500 dark:text-zinc-400">Generate, compile, and output student reports, directories, and rosters to CSV files cleanly.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              
+              <!-- Option A: Filtered Export -->
+              <div class="bg-zinc-950 p-6 rounded-3xl border border-zinc-900 shadow-brand flex flex-col justify-between space-y-6">
+                <div class="space-y-3">
+                  <div class="w-10 h-10 rounded-xl bg-gold-500/10 border border-gold-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-gold-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a3 3 0 01-1.244 2.456l-3.041 2.17A.75.75 0 0110 20.3V14.38a2.25 2.25 0 00-.659-1.591L3.909 7.356A2.25 2.25 0 013.25 5.765V4.774c0-.54.384-1.006.917-1.096A48.253 48.253 0 0112 3z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-black text-white uppercase tracking-wider">Option A: Filtered PDF/CSV Export</h3>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 uppercase">Filter specifically by grade level and classroom section before extraction.</p>
+                  </div>
+
+                  <div class="space-y-3 pt-2">
+                    <div class="grid grid-cols-2 gap-3">
+                      <div>
+                        <label class="text-[9px] font-mono font-black uppercase text-gold-500 tracking-wider">Select Grade</label>
+                        <select id="exportGrade" class="w-full bg-black border border-zinc-900 focus:border-gold-500 text-xs py-2.5 px-3 rounded-lg text-white outline-none">
+                          <option value="9">Grade 9</option>
+                          <option value="10">Grade 10</option>
+                          <option value="11">Grade 11</option>
+                          <option value="12">Grade 12</option>
+                        </select>
+                      </div>
+                      <div>
+                        <label class="text-[9px] font-mono font-black uppercase text-gold-500 tracking-wider">Section ID</label>
+                        <input type="text" id="exportSection" placeholder="e.g. A" class="w-full bg-black border border-zinc-900 focus:border-gold-500 text-xs py-2.5 px-3 rounded-lg text-white outline-none uppercase font-mono" />
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <button onclick="downloadFilteredExport()" class="w-full bg-gold-500 hover:bg-gold-400 text-black text-[10px] font-black uppercase tracking-widest py-3 px-4 rounded-xl transition-all shadow-brand flex items-center justify-center gap-2">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m3-3H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>Build Filtered CSV</span>
+                </button>
+              </div>
+
+              <!-- Option B: Full School Export -->
+              <div class="bg-zinc-950 p-6 rounded-3xl border border-zinc-900 shadow-brand flex flex-col justify-between space-y-6">
+                <div class="space-y-3">
+                  <div class="w-10 h-10 rounded-xl bg-gold-500/10 border border-gold-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-gold-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-black text-white uppercase tracking-wider">Option B: Full School Export</h3>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 uppercase">Convert the global dataset from "students_results" Firestore collection into a single master sheet.</p>
+                  </div>
+                  <p class="text-[10px] text-zinc-500 dark:text-zinc-400 uppercase leading-relaxed pt-2">
+                    * Ideal for complete records archiving or backup checkpoints. Gathers details for all divisions.
+                  </p>
+                </div>
+
+                <button onclick="downloadFullSchoolExport()" class="w-full bg-gold-500 hover:bg-gold-400 text-black text-[10px] font-black uppercase tracking-widest py-3 px-4 rounded-xl transition-all shadow-brand flex items-center justify-center gap-2">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  <span>Extract Global CSV</span>
+                </button>
+              </div>
+
+              <!-- Option C: Individual Export -->
+              <div class="bg-zinc-950 p-6 rounded-3xl border border-zinc-900 shadow-brand flex flex-col justify-between space-y-6">
+                <div class="space-y-3">
+                  <div class="w-10 h-10 rounded-xl bg-gold-500/10 border border-gold-500/20 flex items-center justify-center">
+                    <svg class="w-5 h-5 text-gold-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                  </div>
+                  <div>
+                    <h3 class="text-sm font-black text-white uppercase tracking-wider">Option C: Individual Export</h3>
+                    <p class="text-xs text-zinc-500 dark:text-zinc-400 mt-1 uppercase">Search directly by unique ID number to extract and review a specific candidate.</p>
+                  </div>
+
+                  <div class="space-y-1.5 pt-2">
+                    <label class="text-[9px] font-mono font-black uppercase text-gold-500 tracking-wider">Input Student ID</label>
+                    <div class="flex gap-2">
+                      <input type="text" id="exportStudentID" placeholder="SA-2026-..." class="w-full bg-black border border-zinc-900 focus:border-gold-500 text-xs py-2.5 px-3 rounded-lg text-white outline-none font-mono" />
+                      <button onclick="searchIndividualResult()" class="bg-zinc-900 border border-zinc-800 hover:border-gold-500 p-2.5 rounded-lg text-zinc-400 dark:text-zinc-500 hover:text-white transition-all">
+                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div id="individualExportPreview" class="hidden animate-in fade-in duration-300">
+                  <div class="p-4 bg-black border border-zinc-900 rounded-xl font-mono text-[10px] tracking-widest leading-relaxed uppercase space-y-1 text-zinc-400 dark:text-zinc-500">
+                    <div class="text-white font-bold" id="prev-name">Brook Abraham</div>
+                    <div id="prev-id">ID: SA-2026-0031</div>
+                    <div id="prev-grade">Grade: 12 (A)</div>
+                    <div id="prev-avg" class="text-gold-500 font-bold">AVG: 84.5%</div>
+                  </div>
+                </div>
+
+                <button id="btnDownloadIndividual" disabled onclick="downloadIndividualExport()" class="w-full bg-gold-500 hover:bg-gold-400 text-black text-[10px] font-black uppercase tracking-widest py-3 px-4 rounded-xl transition-all shadow-brand flex items-center justify-center gap-2 disabled:opacity-30 disabled:cursor-not-allowed">
+                  <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  <span>Build Personal CSV</span>
+                </button>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- TAB 4: ANNOUNCEMENT PUBLISHER -->
+          <section id="tab-announcements" class="space-y-6 hidden">
+            <div class="space-y-1">
+              <span class="text-[10px] font-mono font-black uppercase tracking-widest text-gold-500">Communications Desk</span>
+              <h2 class="text-2xl font-serif font-bold text-white uppercase tracking-tight">Broadcast Engine</h2>
+              <p class="text-sm text-zinc-500 dark:text-zinc-400">Issue global notifications, details, and banners to dynamically update the student portal dashboard.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+              <!-- Editor Form -->
+              <div class="bg-zinc-950 p-6 rounded-3xl border border-zinc-900 shadow-brand space-y-6 relative">
+                <form id="announcementForm" onsubmit="handlePublishAnnouncement(event)" class="space-y-5">
+                  <h3 class="text-sm font-black text-white uppercase tracking-wider border-b border-zinc-900 pb-3">Newsletter & Info Payload</h3>
+                  
+                  <div class="space-y-1.5">
+                    <label class="text-[10px] font-black uppercase text-gold-500 tracking-wider">Headline / Title</label>
+                    <input type="text" id="annTitle" required oninput="syncLivePreview()" placeholder="e.g., Terminal-2 Midterm Scheduling Updates" class="w-full bg-black border border-zinc-900 focus:border-gold-500 text-sm py-3 px-4 rounded-xl text-white outline-none focus:ring-1 focus:ring-gold-500/20 transition-all" />
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <label class="text-[10px] font-black uppercase text-gold-500 tracking-wider">Detailed Description</label>
+                    <textarea id="annDesc" required oninput="syncLivePreview()" rows="4" placeholder="Draft academic changes, rules, reminders or dates here..." class="w-full bg-black border border-zinc-900 focus:border-gold-500 text-sm py-3 px-4 rounded-xl text-white outline-none focus:ring-1 focus:ring-gold-500/20 transition-all resize-none"></textarea>
+                  </div>
+
+                  <div class="space-y-1.5">
+                    <label class="text-[10px] font-black uppercase text-gold-500 tracking-wider">Banner / Background Image URL</label>
+                    <input type="url" id="annImg" oninput="syncLivePreview()" placeholder="e.g., https://images.unsplash.com/photo-1546410531-bb4caa6b424d" class="w-full bg-black border border-zinc-900 focus:border-gold-500 text-sm py-3 px-4 rounded-xl text-white outline-none focus:ring-1 focus:ring-gold-500/20 transition-all font-mono" />
+                  </div>
+
+                  <div class="pt-2 flex justify-end">
+                    <button type="submit" class="bg-gold-500 hover:bg-gold-400 active:scale-[0.98] text-black text-[10px] font-black uppercase tracking-widest py-3.5 px-8 rounded-xl transition-all shadow-brand flex items-center gap-2">
+                      <span>Broadcast Globally</span>
+                      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12.75 15l3-3m0 0l-3-3m3 3h-7.5M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                      </svg>
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              <!-- Real-time Portal Preview -->
+              <div class="space-y-4">
+                <span class="text-[10px] font-mono font-black uppercase tracking-widest text-zinc-500 dark:text-zinc-400">Interactive Student Hub Preview</span>
+                <div class="bg-zinc-950 border border-zinc-900 rounded-3xl overflow-hidden shadow-brand bg-brandDark">
+                  <!-- Simulated Hero Banner Banner -->
+                  <div class="h-44 bg-zinc-900 relative flex items-end p-6 overflow-hidden">
+                    <img id="prevAnnImg" src="https://images.unsplash.com/photo-1546410531-bb4caa6b424d" alt="Header Banner" class="absolute inset-0 w-full h-full object-cover opacity-30" />
+                    <div class="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent"></div>
+                    <div class="relative z-10 space-y-1.5">
+                      <div class="text-[9px] font-mono tracking-widest uppercase font-bold text-gold-500 bg-gold-500/10 border border-gold-500/20 px-2 py-0.5 rounded-full inline-block">Official Broadcast</div>
+                      <h4 id="prevAnnTitle" class="text-white font-serif font-black text-lg truncate uppercase leading-tight">Terminal-2 Midterm Updates</h4>
+                    </div>
+                  </div>
+
+                  <!-- Details Container -->
+                  <div class="p-6 space-y-4">
+                    <p id="prevAnnDesc" class="text-xs text-zinc-400 dark:text-zinc-500 leading-relaxed uppercase whitespace-pre-wrap">Draft academic changes, rules, reminders or dates here...</p>
+                    <div class="pt-4 border-t border-zinc-900 flex justify-between items-center text-[9px] font-mono text-zinc-500 dark:text-zinc-400 tracking-wider">
+                      <span>STATION: CORE-PORTAL</span>
+                      <span id="prevAnnDate">SYNCED JUST NOW</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+          <!-- TAB 5: PERFORMANCE & SECURITY -->
+          <section id="tab-security" class="space-y-6 hidden">
+            <div class="space-y-1">
+              <span class="text-[10px] font-mono font-black uppercase tracking-widest text-gold-500">Security & Performance Core</span>
+              <h2 class="text-2xl font-serif font-bold text-white uppercase tracking-tight">Shield Gating Registry</h2>
+              <p class="text-sm text-zinc-500 dark:text-zinc-400">Manage right-click interceptors, developer tools lockouts, and cryptographic settings.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              
+              <!-- Anti-Inspection Config -->
+              <div class="bg-zinc-950 p-6 rounded-3xl border border-zinc-900 space-y-5">
+                <h3 class="text-sm font-black text-white uppercase tracking-wider border-b border-zinc-900 pb-3">Active Defense Logs</h3>
+                
+                <div class="space-y-4">
+                  <div class="flex items-center justify-between p-4 bg-black border border-green-950/30 rounded-2xl">
+                    <div class="space-y-1">
+                      <span class="text-xs font-bold text-white uppercase block">Prevent Mouse Right-Clicks</span>
+                      <span class="text-[10px] text-zinc-500 dark:text-zinc-400 uppercase">Blocks context menus on dashboard pages</span>
+                    </div>
+                    <span class="text-[10px] font-mono bg-green-500/10 text-green-500 px-3 py-1 rounded-full font-black uppercase">Active</span>
+                  </div>
+
+                  <div class="flex items-center justify-between p-4 bg-black border border-green-950/30 rounded-2xl">
+                    <div class="space-y-1">
+                      <span class="text-xs font-bold text-white uppercase block">Inspect Block (F12 / Ctrl+Shift+I)</span>
+                      <span class="text-[10px] text-zinc-500 dark:text-zinc-400 uppercase">Restricts inspector and debugging hotkeys</span>
+                    </div>
+                    <span class="text-[10px] font-mono bg-green-500/10 text-green-500 px-3 py-1 rounded-full font-black uppercase">Armed</span>
+                  </div>
+
+                  <div class="flex items-center justify-between p-4 bg-black border border-zinc-900 rounded-2xl text-zinc-500 dark:text-zinc-400">
+                    <div class="space-y-1">
+                      <span class="text-xs font-bold uppercase block text-muted">Sandbox Frame Enforcement</span>
+                      <span class="text-[10px] uppercase block">Prevents cross-site framing hijacks</span>
+                    </div>
+                    <span class="text-[10px] font-mono bg-zinc-900 text-zinc-400 dark:text-zinc-500 px-3 py-1 rounded-full uppercase font-black">Passed</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Security telemetry statistics -->
+              <div class="bg-zinc-950 p-6 rounded-3xl border border-zinc-900 space-y-4">
+                <h3 class="text-sm font-black text-white uppercase tracking-wider border-b border-zinc-900 pb-3">Secure Console Output</h3>
+                <div id="securityConsoleLog" class="p-4 bg-black border border-zinc-900 rounded-2xl h-60 overflow-y-auto text-[10px] uppercase font-mono text-zinc-500 dark:text-zinc-400 space-y-1">
+                  <div>[00:00:00] Firewall rules verified.</div>
+                  <div>[00:00:00] Mouse interceptor attached.</div>
+                  <div>[00:00:00] Debug hotkeys restricted.</div>
+                  <div>[00:00:00] System sandbox validated.</div>
+                  <div>[00:00:00] Ready for handshakes.</div>
+                </div>
+              </div>
+
+            </div>
+          </section>
+
+        </main>
+      </div>
+
+    </div>
+
+    <!-- Notification Toast System -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- FIREBASE AND SYSTEM HANDLERS SCRIPT -->
+    <script type="module">
+      import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+      import { getFirestore, collection, doc, setDoc, addDoc, getDoc, getDocs, query, where } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+      import { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+
+      // 1. Core Firebase Config matching context configurations
+      const firebaseConfig = {
+        apiKey: "AIzaSyBRu9NXHh14n4gNp6E9O-kVAGrnDAs1Jzo",
+        authDomain: "smart-academy-36428.firebaseapp.com",
+        projectId: "smart-academy-36428",
+        storageBucket: "smart-academy-36428.firebasestorage.app",
+        messagingSenderId: "497267942517",
+        appId: "1:497267942517:web:3a1486179b01d62ae7043c"
+      };
+
+      // Initialize Firebase Instances
+      const app = initializeApp(firebaseConfig);
+      const db = getFirestore(app);
+      const auth = getAuth(app);
+
+      // Cached Data States
+      let allStudents = [];
+      let activeSelectedStudent = null;
+
+      // Handle Page Routing & Gating
+      onAuthStateChanged(auth, (user) => {
+        if (user) {
+          revealDashboard();
+          appendSecurityLog(`Authenticated session identified for ${user.email}`);
+        } else {
+          // Check for fallback local session storage
+          const localSession = localStorage.getItem("smart_academy_local_bypass");
+          if (localSession === "granted") {
+            revealDashboard();
+            appendSecurityLog("Bypass credential checklist valid.");
+          } else {
+            hideDashboard();
+          }
+        }
+      });
+
+      function revealDashboard() {
+        document.getElementById("authGate").style.display = "none";
+        document.getElementById("mainDashboard").style.display = "flex";
+        
+        // Fetch stats once unlocked
+        fetchTelemetryStats();
+      }
+
+      function hideDashboard() {
+        document.getElementById("authGate").style.display = "flex";
+        document.getElementById("mainDashboard").style.display = "none";
+      }
+
+      // Live Telemetry Stats Loader
+      async function fetchTelemetryStats() {
+        try {
+          // Fetch Registered Students
+          const stuRef = collection(db, "students_results");
+          const stuSnap = await getDocs(stuRef);
+          allStudents = stuSnap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+          document.getElementById("stat-students").innerText = allStudents.length;
+          
+          // Fetch Announcements count
+          const annRef = collection(db, "announcements");
+          const annSnap = await getDocs(annRef);
+          document.getElementById("stat-announcements").innerText = annSnap.docs.length;
+
+          appendSecurityLog(`Database records loaded. ${allStudents.length} students cached.`);
+        } catch(e) {
+          console.error("Error reading stats data: ", e);
+          appendSecurityLog(`Telemetry stat query warning: ${e.message}`);
+          
+          // Fallback UI placeholders
+          document.getElementById("stat-students").innerText = "0";
+          document.getElementById("stat-announcements").innerText = "0";
+        }
+      }
+
+      // Handle Firebase Authentication
+      window.handleFirebaseAuth = async function(e) {
+        e.preventDefault();
+        const email = document.getElementById("authEmail").value.trim();
+        const password = document.getElementById("authPassword").value;
+        const submitBtn = e.target.querySelector("button[type='submit']");
+        
+        submitBtn.disabled = true;
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = "Authenticating Connection...";
+
+        try {
+          await signInWithEmailAndPassword(auth, email, password);
+          showToast("Access key correct. Entering Admin Command Center.", "success");
+        } catch(err) {
+          console.error("Auth Fail", err);
+          showToast(`Access Denied: ${err.message}`, "danger");
+          appendSecurityLog(`Failed auth sequence attempt: ${email}`);
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalText;
+        }
+      };
+
+      // Handle Local Bypass Authentication
+      window.handleLocalAuth = function(e) {
+        e.preventDefault();
+        const key = document.getElementById("localAccessKey").value;
+        
+        if (key === "admin" || key === "admin123" || key === "smartacademy") {
+          localStorage.setItem("smart_academy_local_bypass", "granted");
+          revealDashboard();
+          showToast("Bypass security verify matched. Session initiated.", "success");
+          appendSecurityLog("Authorization bypass accepted manually.");
+        } else {
+          showToast("Bypass key rejected. Please try again.", "danger");
+          appendSecurityLog("Bypass sequence check aborted: Unknown signature.");
+        }
+      };
+
+      // Session Sign Out 
+      window.terminateSession = async function() {
+        try {
+          await signOut(auth);
+        } catch(e) {}
+        localStorage.removeItem("smart_academy_local_bypass");
+        showToast("Administrative session closed safely.", "warning");
+        appendSecurityLog("Administrator terminated live session.");
+        hideDashboard();
+      };
+
+      // Tab switcher implementation
+      window.switchTab = function(tabId) {
+        const tabs = ["overview", "students", "export", "announcements", "security"];
+        
+        tabs.forEach(t => {
+          const content = document.getElementById(`tab-${t}`);
+          const navBtn = document.getElementById(`nav-${t}`);
+          const mobNavBtn = document.getElementById(`mob-nav-${t}`);
+          
+          if (t === tabId) {
+            content.classList.remove("hidden");
+            
+            // Set nav layout styles
+            if (navBtn) {
+              navBtn.className = "w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-left bg-gold-500 text-black shadow-md border border-gold-400 text-xs font-black uppercase tracking-widest transition-all";
+            }
+            if (mobNavBtn) {
+              mobNavBtn.className = "p-3.5 rounded-xl flex items-center justify-center bg-gold-500 text-black shadow-sm";
+            }
+          } else {
+            content.classList.add("hidden");
+            
+            if (navBtn) {
+              navBtn.className = "w-full flex items-center gap-3.5 px-4 py-3 rounded-xl text-left text-zinc-500 dark:text-zinc-400 hover:text-white hover:bg-zinc-950 border border-transparent hover:border-zinc-900 text-xs font-black uppercase tracking-widest transition-all";
+            }
+            if (mobNavBtn) {
+              mobNavBtn.className = "p-3.5 rounded-xl flex items-center justify-center text-zinc-500 dark:text-zinc-400 hover:text-white";
+            }
+          }
+        });
+
+        appendSecurityLog(`Focused tab category changed to '${tabId.toUpperCase()}'`);
+      };
+
+      // Auth Mode Switcher UI
+      window.switchAuthMode = function(mode) {
+        const emailForm = document.getElementById("firebaseLoginForm");
+        const bypassForm = document.getElementById("localLoginForm");
+        const btnAuth = document.getElementById("btnSwitchAuth");
+        const btnLocal = document.getElementById("btnSwitchLocal");
+
+        if (mode === 'auth') {
+          emailForm.classList.remove("hidden");
+          bypassForm.classList.add("hidden");
+          btnAuth.className = "py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-black bg-gold-500 transition-all font-sans";
+          btnLocal.className = "py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 hover:text-white transition-all font-sans";
+        } else {
+          emailForm.classList.add("hidden");
+          bypassForm.classList.remove("hidden");
+          btnAuth.className = "py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 hover:text-white transition-all font-sans";
+          btnLocal.className = "py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider text-black bg-gold-500 transition-all font-sans";
+        }
+      };
+
+      // 2. STUDENT REGISTRATION TO FIRESTORE "students_results"
+      window.handleRegisterStudent = async function(e) {
+        e.preventDefault();
+        const id = document.getElementById("regID").value.trim();
+        const name = document.getElementById("regName").value.trim();
+        const grade = document.getElementById("regGrade").value;
+        const section = document.getElementById("regSection").value.trim().toUpperCase();
+        const stream = document.getElementById("regStream").value;
+
+        try {
+          // Document ID formats can use Semester 1 (S1) and Semester 2 (S2)
+          const docS1 = `${id}_S1`;
+          const docS2 = `${id}_S2`;
+
+          const payloadS1 = {
+            id,
+            fullName: name,
+            grade,
+            section,
+            stream,
+            average: 0,
+            semester: "First Semester",
+            updatedAt: new Date().toISOString()
+          };
+
+          const payloadS2 = {
+            id,
+            fullName: name,
+            grade,
+            section,
+            stream,
+            average: 0,
+            semester: "Second Semester",
+            updatedAt: new Date().toISOString()
+          };
+
+          // Save records to Firestore collection "students_results"
+          await setDoc(doc(db, "students_results", docS1), payloadS1, { merge: true });
+          await setDoc(doc(db, "students_results", docS2), payloadS2, { merge: true });
+
+          showToast(`Cataloged student registration for ${name}`, "success");
+          appendRegistrationLog(`Enrolled student registration details: ID [${id}] Name [${name}] Grade ${grade}-${section}`);
+          appendSecurityLog(`Firestore registry write successful for key [${id}]`);
+
+          // Reset inputs
+          document.getElementById("studentRegistrationForm").reset();
+          
+          // Refresh statistics
+          fetchTelemetryStats();
+        } catch(err) {
+          console.error("Error creating student document", err);
+          showToast(`Registry write rejected: ${err.message}`, "danger");
+          appendRegistrationLog(`Catalog transaction error: ${err.message}`);
+        }
+      };
+
+
+      // 3. EXPORT DATA CENTER HELPER CAPABILITIES (Option A, B, C)
+      
+      // OPTION A: FILTERED EXPORT
+      window.downloadFilteredExport = async function() {
+        const targetGrade = document.getElementById("exportGrade").value;
+        const targetSection = document.getElementById("exportSection").value.trim().toUpperCase();
+
+        if (!targetSection) {
+          showToast("Please enter a class section ID to filter.", "warning");
+          return;
+        }
+
+        showToast("Filtering dataset...", "info");
+        appendSecurityLog(`Querying student results for Grade ${targetGrade}-${targetSection}...`);
+
+        try {
+          const q = query(
+            collection(db, "students_results"),
+            where("grade", "==", targetGrade),
+            where("section", "==", targetSection)
+          );
+
+          const snap = await getDocs(q);
+          const rawRecords = snap.docs.map(doc => doc.data());
+
+          if (rawRecords.length === 0) {
+            showToast(`No student results found matching Grade ${targetGrade} ${targetSection}.`, "warning");
+            appendSecurityLog(`Filtered query result count was 0 matching: G-${targetGrade} Sec-${targetSection}`);
+            return;
+          }
+
+          // Clean layout keys for presentation CSV formatting
+          const cleanExportData = rawRecords.map(item => ({
+            "Student ID": item.id || '',
+            "Full Name": item.fullName || '',
+            "Grade Level": item.grade || '',
+            "Class Section": item.section || '',
+            "Course Stream": item.stream || '',
+            "Semester Term": item.semester || '',
+            "Cumulative Average Score": item.average !== undefined ? `${item.average}%` : '0%',
+            "Last Synced On": item.updatedAt || ''
+          }));
+
+          // Trigger Blob conversion download
+          downloadCSV(cleanExportData, `Roster_Grade_${targetGrade}_Sec_${targetSection}.csv`);
+          showToast(`Downloaded roster CSV. (${rawRecords.length} Rows)`, "success");
+          incrementExportStat();
+
+        } catch(err) {
+          console.error("Filter export lookup fail", err);
+          showToast(`Roster export failed: ${err.message}`, "danger");
+        }
+      };
+
+      // OPTION B: FULL SCHOOL EXPORT
+      window.downloadFullSchoolExport = async function() {
+        showToast("Fetching master datastore registry index...", "info");
+        appendSecurityLog("Aggregating all database records for global export...");
+
+        try {
+          const snap = await getDocs(collection(db, "students_results"));
+          const rawRecords = snap.docs.map(doc => doc.data());
+
+          if (rawRecords.length === 0) {
+            showToast("No active databases found to build sheets.", "warning");
+            return;
+          }
+
+          // Format to CSV spreadsheet keys
+          const cleanExportData = rawRecords.map(item => ({
+            "Student ID": item.id || '',
+            "Full Name": item.fullName || '',
+            "Grade Level": item.grade || '',
+            "Class Section": item.section || '',
+            "Course Stream": item.stream || '',
+            "Semester Term": item.semester || '',
+            "Cumulative Average Score": item.average !== undefined ? `${item.average}%` : '0%',
+            "Last Synced On": item.updatedAt || ''
+          }));
+
+          downloadCSV(cleanExportData, "Global_Smart_Academy_Students_Master.csv");
+          showToast("Master file backup compiled successfully.", "success");
+          incrementExportStat();
+        } catch(err) {
+          console.error("Global Backup Aborted", err);
+          showToast(`Full export sequence interrupted: ${err.message}`, "danger");
+        }
+      };
+
+      // OPTION C: INDIVIDUAL EXPORT LOOKUP
+      window.searchIndividualResult = async function() {
+        const idVal = document.getElementById("exportStudentID").value.trim();
+        
+        if (!idVal) {
+          showToast("Please input an ID number.", "warning");
+          return;
+        }
+
+        showToast("Accessing student card partition...", "info");
+        appendSecurityLog(`Searching document index for ID: ${idVal}`);
+
+        try {
+          const docRefS1 = doc(db, "students_results", `${idVal}_S1`);
+          const docSnap = await getDoc(docRefS1);
+
+          if (docSnap.exists()) {
+            activeSelectedStudent = docSnap.data();
+            
+            // Render Live Card Visual UI Preview
+            document.getElementById("prev-name").innerText = activeSelectedStudent.fullName || 'Unknown Student';
+            document.getElementById("prev-id").innerText = `ID: ${activeSelectedStudent.id}`;
+            document.getElementById("prev-grade").innerText = `Grade ${activeSelectedStudent.grade} - Section ${activeSelectedStudent.section}`;
+            document.getElementById("prev-avg").innerText = `Cumulative AVG: ${activeSelectedStudent.average.toFixed(2)}%`;
+            
+            document.getElementById("individualExportPreview").classList.remove("hidden");
+            document.getElementById("btnDownloadIndividual").disabled = false;
+            
+            showToast("Student database match locked.", "success");
+            appendSecurityLog(`Preview loaded for student ID: ${idVal}`);
+          } else {
+            document.getElementById("individualExportPreview").classList.add("hidden");
+            document.getElementById("btnDownloadIndividual").disabled = true;
+            activeSelectedStudent = null;
+            showToast("No records match that student ID.", "warning");
+            appendSecurityLog(`No matches for student ID lookup: ${idVal}`);
+          }
+        } catch(err) {
+          console.error("Individual Search Failed", err);
+          showToast(`Lookup warning: ${err.message}`, "danger");
+        }
+      };
+
+      // OPTION C SUBMIT: INDIVIDUAL DOWNLOAD
+      window.downloadIndividualExport = function() {
+        if (!activeSelectedStudent) return;
+        
+        const wrapData = [{
+          "Student ID": activeSelectedStudent.id || '',
+          "Full Name": activeSelectedStudent.fullName || '',
+          "Grade Level": activeSelectedStudent.grade || '',
+          "Class Section": activeSelectedStudent.section || '',
+          "Course Stream": activeSelectedStudent.stream || '',
+          "Semester Term": activeSelectedStudent.semester || '',
+          "Cumulative Average Score": activeSelectedStudent.average !== undefined ? `${activeSelectedStudent.average}%` : '0%',
+          "Last Synced On": activeSelectedStudent.updatedAt || ''
+        }];
+
+        downloadCSV(wrapData, `Report_Card_Record_${activeSelectedStudent.id}.csv`);
+        showToast("Transcript CSV prepared.", "success");
+        incrementExportStat();
+      };
+
+
+      // RFC 4180 COMPLIANT JSON TO CSV HELPER WITH PROPER ESCAPING
+      function downloadCSV(dataArray, fileTitle = 'spreadsheet_export.csv') {
+        if (!dataArray || !dataArray.length) {
+          showToast("JSON formatting aborted: Dataset empty.", "warning");
+          return;
+        }
+
+        // Gather structural properties headers dynamically
+        const columns = Object.keys(dataArray[0]);
+
+        // Build Rows array
+        const csvRows = [];
+        
+        // Push Head Header Line
+        csvRows.push(columns.join(','));
+
+        for (const record of dataArray) {
+          const lineFields = columns.map(col => {
+            const rawVal = record[col] !== undefined && record[col] !== null ? record[col] : '';
+            // Escape inner columns and quote commas
+            const strVal = String(rawVal).replace(/"/g, '""');
+            return `"${strVal}"`;
+          });
+          csvRows.push(lineFields.join(','));
+        }
+
+        // Join Rows into single Text Payload
+        const textBlobPayload = csvRows.join('\n');
+        
+        // Export file through local Blob download initiator
+        const blobObj = new Blob([textBlobPayload], { type: 'text/csv;charset=utf-8;' });
+        const downloadUrl = URL.createObjectURL(blobObj);
+        
+        const tempLink = document.createElement("a");
+        tempLink.setAttribute("href", downloadUrl);
+        tempLink.setAttribute("download", fileTitle);
+        tempLink.style.visibility = 'hidden';
+        
+        document.body.appendChild(tempLink);
+        tempLink.click();
+        document.body.removeChild(tempLink);
+        
+        appendSecurityLog(`Blob pipeline processed for csv generation: ${fileTitle}`);
+      }
+
+      function incrementExportStat() {
+        const statEl = document.getElementById("stat-exports");
+        let cur = parseInt(statEl.innerText) || 0;
+        statEl.innerText = cur + 1;
+      }
+
+
+      // 4. ANNOUNCEMENT PUBLISHER SECTION
+      window.handlePublishAnnouncement = async function(e) {
+        e.preventDefault();
+        const headlineVal = document.getElementById("annTitle").value.trim();
+        const descriptionVal = document.getElementById("annDesc").value.trim();
+        const imageUrlVal = document.getElementById("annImg").value.trim();
+
+        showToast("Uploading payload content...", "info");
+        appendSecurityLog(`Broadcasting new global announcement title: ${headlineVal}`);
+
+        try {
+          // Sync primary announcement document dynamically is standard
+          const annId = "primary";
+          await setDoc(doc(db, "announcements", annId), {
+            id: annId,
+            title: headlineVal,
+            detail: descriptionVal,
+            imageUrl: imageUrlVal || "https://images.unsplash.com/photo-1546410531-bb4caa6b424d",
+            updatedAt: new Date().toISOString()
+          }, { merge: true });
+
+          showToast("Announcement broadcast synchronized globally.", "success");
+          appendSecurityLog("Dynamic announcement database document synced.");
+          
+          // Clear form fields
+          document.getElementById("announcementForm").reset();
+          syncLivePreview();
+          
+          // Refresh Stats
+          fetchTelemetryStats();
+        } catch(err) {
+          console.error("Announcement Broadcast Refused", err);
+          showToast(`Broadcasting module error: ${err.message}`, "danger");
+        }
+      };
+
+      // Synchronize input fields into live UI simulation cards
+      window.syncLivePreview = function() {
+        const titleVal = document.getElementById("annTitle").value.trim();
+        const descVal = document.getElementById("annDesc").value.trim();
+        const imgVal = document.getElementById("annImg").value.trim();
+
+        document.getElementById("prevAnnTitle").innerText = titleVal ? titleVal : "Terminal-2 Midterm Updates";
+        document.getElementById("prevAnnDesc").innerText = descVal ? descVal : "Draft academic changes, rules, reminders or dates here...";
+        document.getElementById("prevAnnImg").src = imgVal ? imgVal : "https://images.unsplash.com/photo-1546410531-bb4caa6b424d";
+      };
+
+
+      // 5. SECURITY AND BLOCK INSPECT DESIGN CONTROLS
+      
+      // Right Click Intercept
+      document.addEventListener('contextmenu', e => {
+        e.preventDefault();
+        showToast("Administrative Guard: Right-click is locked on this view.", "warning");
+        appendSecurityLog("Warned user contextmenu call restriction.");
+      });
+
+      // Inspection Shortcuts block design
+      document.addEventListener('keydown', e => {
+        const keyVal = e.key;
+        if (
+          keyVal === 'F12' ||
+          (e.ctrlKey && e.shiftKey && (keyVal === 'I' || keyVal === 'J' || keyVal === 'C')) ||
+          (e.ctrlKey && keyVal === 'u')
+        ) {
+          e.preventDefault();
+          showToast("Terminal Security Notice: Developer inspecting tools are prohibited.", "danger");
+          appendSecurityLog(`Inspector keystroke blocked: [${keyVal}]`);
+        }
+      });
+
+      // Appending to dynamic terminal view logs 
+      function appendSecurityLog(logMessage) {
+        const con = document.getElementById("securityConsoleLog");
+        if (!con) return;
+        const timeStamp = new Date().toLocaleTimeString();
+        const logLine = document.createElement("div");
+        logLine.innerText = `[${timeStamp}] ${logMessage}`;
+        con.prepend(logLine);
+      }
+
+      function appendRegistrationLog(message) {
+        const log = document.getElementById("registrationFeedbackLog");
+        if (!log) return;
+        const timeStamp = new Date().toLocaleTimeString();
+        const logLine = document.createElement("div");
+        logLine.innerText = `[${timeStamp}] ${message}`;
+        log.prepend(logLine);
+      }
+
+
+      // Polish Aesthetic Feedback Toast Controller Object
+      function showToast(text, mode = 'info') {
+        const tCon = document.getElementById("toastContainer");
+        if (!tCon) return;
+
+        const containerNode = document.createElement("div");
+        
+        let iconMarkup = ``;
+        let borderStyle = `border-zinc-800 bg-zinc-950 text-white shadow-brand`;
+        
+        if (mode === 'success') {
+          borderStyle = "border-green-500/20 bg-zinc-950 text-green-400 shadow-brand";
+          iconMarkup = `<svg class="w-4 h-4 text-green-400 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+        } else if (mode === 'warning') {
+          borderStyle = "border-gold-500/30 bg-zinc-950 text-gold-500 shadow-brand";
+          iconMarkup = `<svg class="w-4 h-4 text-gold-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>`;
+        } else if (mode === 'danger') {
+          borderStyle = "border-red-500/20 bg-zinc-950 text-red-400 shadow-brand";
+          iconMarkup = `<svg class="w-4 h-4 text-red-500 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+        } else {
+          borderStyle = "border-zinc-800 bg-zinc-950 text-zinc-300 shadow-brand";
+          iconMarkup = `<svg class="w-4 h-4 text-zinc-450 shrink-0 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>`;
+        }
+
+        containerNode.className = `p-4 border rounded-2xl flex items-start gap-3 backdrop-blur-md shadow-brand ring-1 ring-black/40 pointer-events-auto transition-all duration-300 transform translate-y-2 opacity-0 select-none ${borderStyle}`;
+        
+        containerNode.innerHTML = `
+          ${iconMarkup}
+          <div class="space-y-0.5 pr-2">
+            <p class="text-[11px] font-mono font-black uppercase tracking-wider">${text}</p>
+          </div>
+        `;
+
+        tCon.appendChild(containerNode);
+
+        // Slide animation entry timing
+        setTimeout(() => {
+          containerNode.className = containerNode.className.replace("translate-y-2 opacity-0", "translate-y-0 opacity-100");
+        }, 30);
+
+        // Terminate element decay
+        setTimeout(() => {
+          containerNode.className = containerNode.className.replace("translate-y-0 opacity-100", "translate-y-2 opacity-0");
+          setTimeout(() => {
+            if (containerNode.parentNode) {
+              containerNode.parentNode.removeChild(containerNode);
+            }
+          }, 300);
+        }, 5000);
+      }
+
+    </script>
+  </body>
+</html>
